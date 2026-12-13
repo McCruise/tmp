@@ -1,0 +1,20 @@
+1. Page 29 — historical index range
+The shock formula Δr_i(τ) = r_i(τ) − r_{i−h}(τ) requires observations h periods apart. With h = 259, the first available comparison is observation 260 against observation 1. Please specify i = h + 1, …, N. This is consistent with the stated number of scenarios, M = N − h.
+
+2. Pages 29–30 — portfolio-value notation
+Page 29 uses V^(i) for the portfolio value under scenario i, while formula (1) uses V_t. Please explain the relationship between these indices and define the base portfolio value explicitly. For example, use V_i for scenario value and V_0 for base value, then state ΔV_i = V_i − V_0.
+
+3. Page 30 — scenario-dependent cash flows
+Please include the scenario index in the cash-flow and valuation notation. Use CF_{i,k,j} for cash flow j of instrument k under scenario i, and DF_i for its scenario-specific discount factor. The valuation can then be written as V_i = Σ_k Σ_j CF_{i,k,j} × DF_i(t₀, T_{k,j}). This would make the treatment of rate-dependent payments explicit in the main specification.
+
+4. Page 30 — maturity, tenor and discounting time
+The curve is defined as r_t(τ), where τ is time to maturity. The discount-factor formula uses r_t(T) and the exponent T − t. Please define the relationship between T and τ, including the year fraction and day-count convention. For example, define τ = YearFrac(t, T). The date subtraction shown for TF on page 46 should also explain how the difference is converted into the year fraction used with annual rates.
+
+5. Page 30 — definition of X_i and ΔV_i
+X_i is defined as ΔV_i = V_i − V_0. A fall in portfolio value from 100 to 90 therefore gives X_i = −10. The lower-tail VaR formula on page 31 uses this signed P&L convention. Please describe X_i consistently as portfolio P&L and explain that losses correspond to negative values of X_i.
+
+6. Page 31 — confidence level and tail probability
+Please use α consistently throughout this paragraph. Formula (2) uses HVaR_{1−α}, with α representing the lower-tail probability. For 99.9% confidence, α = 0.1% and 1 − α = 99.9%. Update the introductory description of the confidence level and change the non-exceedance probability in the following sentence to 1 − α.
+
+7. Pages 31 and 37 — VaR reporting sign
+Formula (2), HVaR_{1−α} = −q_α(X), produces a positive risk amount when the lower-tail P&L quantile is negative. The output table on page 37 reports a negative VaR, approximately −EUR 78.54 million. Please define the reported quantity and explain the relationship between q_α(X), HVaR_{1−α} and the capital amount, including the sign conversion.
