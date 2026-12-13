@@ -1,7 +1,0 @@
-1. Historical index range — p. 29: For \(\Delta r_i(\tau)=r_i(\tau)-r_{i-h}(\tau)\), change the stated range to \(i=h+1,\ldots,N\), consistent with the defined history and \(M=N-h\).
-2. Valuation indices and baseline — pp. 29–30: Define the relationship between \(V_t\), scenario value \(V^{(i)}\) and baseline value \(V^{(0)}\). State \(\Delta V_i=V^{(i)}-V^{(0)}\) explicitly.
-3. Scenario-dependent cash flows — pp. 29–30: Carry the scenario index through the cash-flow, discount-factor and valuation equations, including \(CF_{k,j}^{(i)}\) where payments depend on the shocked rates.
-4. Maturity and discounting time basis — p. 30 and p. 46: Define the relationship between payment maturity \(T\), curve tenor \(\tau\) and the discounting year fraction. Specify the day-count convention.
-5. Loss/P&L convention — pp. 30–31: Align the description of \(X_i\) with its definition \(X_i=\Delta V_i\) and the lower-tail VaR formula. State the sign convention consistently.
-6. Confidence probability — p. 31: Use \(1-\alpha\) consistently for confidence and \(\alpha\) for the lower-tail probability. Correct the non-exceedance statement to refer to \(1-\alpha=99.9\%\).
-7. Reported VaR sign — pp. 31 and 37: Explain the relationship between the positive risk amount produced by formula (2), the negative VaR reported in the output table and the capital amount.
