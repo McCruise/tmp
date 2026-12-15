@@ -1,0 +1,27 @@
+Create a simple Excel sheet demonstrating the impact of using EUR as a proxy for CNH in a historical VaR calculation.
+
+Use the following assumptions:
+
+- EUR cash flow of €96 million, maturity 1 year.
+- CNH cash flow of €4 million, maturity 8 years.
+- CNH represents 4% of total absolute cash flows.
+- Current interest rates of 2% for both currencies.
+
+Use three hypothetical historical scenarios:
+
+| Scenario | EUR shock | CNH shock |
+|---|---:|---:|
+| 1 | 120 bps | 350 bps |
+| 2 | 100 bps | 300 bps |
+| 3 | 90 bps | 290 bps |
+
+Calculate the following using Excel formulas:
+
+1. Base PV = Cash flow / (1 + current rate)^maturity.
+2. Shocked PV using each currency's own shock.
+3. Shocked PV using EUR shocks for both currencies.
+4. Portfolio loss = Total base PV minus total shocked PV.
+5. Calculate 99.9% historical VaR assuming these are the three largest losses among 2,595 scenarios. Apply 40.4% weight to the second-largest loss and 59.6% to the third-largest loss.
+6. Compare HVaR with and without proxying and calculate the percentage difference.
+
+Keep everything on one worksheet. Make the inputs editable and show all intermediate calculations. Keep it simple, with no charts or additional analysis.
