@@ -1,13 +1,15 @@
-Create a simple Excel sheet demonstrating the impact of using EUR as a proxy for CNH in a historical VaR calculation.
+Create a simple Excel worksheet comparing portfolio P&L with and without EUR proxying.
 
-Use the following assumptions:
+Use the following inputs:
 
-- EUR cash flow of €96 million, maturity 1 year.
-- CNH cash flow of €4 million, maturity 8 years.
-- CNH represents 4% of total absolute cash flows.
-- Current interest rates of 2% for both currencies.
+| Currency | Cash flow in EUR | Maturity | Base rate |
+|---|---:|---:|---:|
+| EUR | 96,000,000 | 1 year | 2% |
+| CNH | 4,000,000 | 8 years | 2% |
 
-Use three hypothetical historical scenarios:
+Calculate each currency's share of total absolute cash flows.
+
+Use three hypothetical parallel interest-rate shocks:
 
 | Scenario | EUR shock | CNH shock |
 |---|---:|---:|
@@ -15,13 +17,17 @@ Use three hypothetical historical scenarios:
 | 2 | 100 bps | 300 bps |
 | 3 | 90 bps | 290 bps |
 
-Calculate the following using Excel formulas:
+Calculate:
 
-1. Base PV = Cash flow / (1 + current rate)^maturity.
-2. Shocked PV using each currency's own shock.
-3. Shocked PV using EUR shocks for both currencies.
-4. Portfolio loss = Total base PV minus total shocked PV.
-5. Calculate 99.9% historical VaR assuming these are the three largest losses among 2,595 scenarios. Apply 40.4% weight to the second-largest loss and 59.6% to the third-largest loss.
-6. Compare HVaR with and without proxying and calculate the percentage difference.
+- Base PV = Cash flow / (1 + base rate)^maturity.
+- Shocked PV = Cash flow / (1 + base rate + shock/10000)^maturity.
+- P&L = Shocked PV minus base PV.
 
-Keep everything on one worksheet. Make the inputs editable and show all intermediate calculations. Keep it simple, with no charts or additional analysis.
+Compare two approaches:
+
+1. Without proxy — apply each currency's own shock.
+2. With proxy — apply the EUR shock to both currencies.
+
+Show the individual currency P&Ls, total portfolio P&L under both approaches and the difference.
+
+Use Excel formulas and editable inputs. Keep everything on one worksheet. No VaR, charts or additional analysis.
