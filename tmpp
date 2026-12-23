@@ -1,0 +1,30 @@
+Hi Zuza,
+
+I’ve completed my review of the findings following our recent discussions and the additional documentation provided. I’ve closed several points and consolidated others under the documentation finding.
+
+Please find attached the updated Golden Source for your review. We now have three open findings covering documentation, data input controls and developer testing.
+
+**Data input controls**
+
+I would like to discuss the following outstanding points and agree on how to address them in the remediation plan.
+
+- **Cash-flow completeness.** The deal-level reconciliation covers contractual principal cash flows. How do we ensure the completeness of the generated interest cash flows?
+- **Scenario cash flows.** C08 in the DOI requires matching input deals against both baseline and scenario cash flows. How will Reporting perform the latter if scenario cash flows are unavailable?
+- **Exception management.** How can we detect and assess calculation errors that are not captured by the standard SS&C checks? I would like to discuss whether the existing controls provide sufficient assurance or whether additional measures are needed.
+
+**Developer testing**
+
+Could you please provide an update on the following points from our last discussion?
+
+- **TT.1 – Acceptance criteria.** The rationale for the 10% tolerance on the maximum relative deviation.
+- **TT.2 – Sample selection.** The supporting emails regarding the selection of deals and the absence of 2018 from the selected scenarios.
+- **TT.2 and TT.3 – Swap results.** The identical scenario P&Ls for instruments 3 and 22, and 4 and 23, despite the different quantile estimates reported in TT.3.
+
+Depending on the clarifications, we may be able to close some of these points or move them to the documentation finding.
+
+**Remediation plan**
+
+Could you let me know when you would be available to go through the updated findings and agree on the remediation actions, owners and target dates?
+
+Many thanks,  
+Ayoub
