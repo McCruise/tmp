@@ -1,0 +1,210 @@
+
+---
+
+# 3.2 MODEL INPUT DATA, MODEL METHODOLOGY & MODEL OUTPUT
+
+## 3.2.1 Model Input Data
+
+In this section we assess the suitability, relevance, availability and quality of the input data used for the quantification of IRRBB under the ICAAP economic perspective.
+
+The assessment takes into account the regulatory requirements set out in the MaRisk, as well as the SCB AG ICAAP Validation Standards – IRRBB, CSRBB, Operational Risk.
+
+In accordance with MaRisk AT 4.3.4 (2), institutions are required to possess sufficient knowledge of the model design, including its material assumptions, parameters and underlying data. Furthermore, AT 4.3.4 (3) requires institutions to implement appropriate procedures to ensure the quality of the underlying data and to identify and resolve data quality deficiencies. [BaFin Circular 06/2026 (BA), p. 23](https://www.bundesbank.de/resource/blob/825336/866a68577eb35afee82fbe60c39a4f87/472B63F073F071307366337C94F8C870/2026-06-30-rundschreiben-data.pdf#page=23).
+
+### Input Data and Data Source
+
+Sections 4.1.1 and 4.1.2 of the TDD describe the input data and their respective sources. Further details on the underlying data generation process are provided in the Cashflow Generation Methodology and the IRRBB hVaR Departmental Operating Instructions (DOI).
+
+The quantification of IRRBB is performed within the SS&C platform. The calculation relies on the generation of instrument-specific cash flows and the subsequent valuation of these cash flows under the current and historically shocked interest rate environments.
+
+Based on the review of the documentation, the following direct inputs to the hVaR calculation have been identified.
+
+**Table X – Overview of the hVaR model inputs**
+
+| Model input | Data source | Purpose |
+|---|---|---|
+| Historical interest rate curves | Asset Control | Derivation of historical one-year interest rate shocks. |
+| Current interest rate curves | Asset Control | Valuation of the portfolio as at the reporting date and construction of shocked interest rate curves. |
+| Baseline cash flows | SS&C RiskWatch | Calculation of the present value of the banking book portfolio under current market conditions. |
+| Scenario-specific cash flows | SS&C RiskWatch | Calculation of the present value of the banking book portfolio under the respective historical interest rate scenarios. |
+
+*Source: TDD, Sections 4.1 and 4.2, IRRBB hVaR DOI, Section 1, and Cashflow Generation Methodology, Sections 5.1–5.3.*
+
+The cash flow generation process relies on contractual position data sourced from Abacus and RCO, market data, product mappings and behavioural assumptions provided by the IRRBB Behavioural Assumptions GER model (GMI2605). Further assumptions include the expected call dates of AT1 instruments. These inputs are processed upstream as part of the cash flow generation process.
+
+The entity-wide stress test scenarios provided by SCB AG Treasury Risk are used for the separate deterministic stress testing exercise described in Section 2.2.1 of the TDD.
+
+**The validator notes that Tables 4.1 and 4.2 of the TDD do not explicitly distinguish between historical and current interest rate curves and between baseline and scenario-specific cash flows. While this distinction is provided in the IRRBB hVaR DOI, the input inventory in the TDD should be aligned with the implemented calculation process. This has been included under Issue #1.**
+
+*I would insert the model dependency diagram here, based on the presentation you shared showing the new IRRBB modelling approach. It would help the reader understand the distinction between the upstream models, cash flow generation and the hVaR calculation.*
+
+### Data Integrity
+
+In this section we assess the suitability, relevance and availability of the input data for the intended model use.
+
+#### Historical and current interest rate curves
+
+Historical interest rate curves constitute the basis for the calibration of the interest rate shocks applied to the current yield curves. The TDD specifies a historical data period of 11 years to derive 10 years of historical one-year interest rate changes.
+
+The interest rate curves are sourced from Asset Control and maintained by SCB Group. According to the TDD, the data are regularly updated and made available to SCB AG under a service level agreement.
+
+Table 4.3 of the TDD and Table 4 of the Cashflow Generation Methodology identify seven zero-coupon yield curves used in the calculation.
+
+**Table X – Interest rate curves used in the IRRBB model**
+
+| Currency | Reference rate | Index tenor |
+|---|---|---|
+| EUR | €STR | Overnight |
+| EUR | EURIBOR | 1M, 3M, 6M |
+| USD | SOFR | Overnight, 1M, 3M |
+
+*Source: TDD, Table 4.3, and Cashflow Generation Methodology, Table 4.*
+
+The selection of the projection curves is based on the currency and contractual reference index of the underlying instruments. The EUR €STR and USD SOFR overnight curves are used for discounting the respective EUR and USD cash flows, as illustrated in Table 6.3 of the TDD.
+
+The sourcing and construction of the interest rate curves are subject to the Group Multi-Curve Framework (GAME-17993). The historical interest rate shocks are derived across the respective curve tenor points, ranging from one day to 40 years. Linear interpolation is applied between the available tenor points.
+
+The validator considers the use of historical and current interest rate curves appropriate for the intended model purpose. The distinction between discounting and projection curves allows the model to capture changes in the present value of future cash flows arising from both changes in discount rates and changes in projected interest payments.
+
+**The validator further notes that the identified curve set covers the two material currencies of the SCB AG banking book and the principal reference indices associated with the underlying positions. The treatment of the remaining currencies and the use of alternative reference rates for certain products are assessed separately under Data Proxying.**
+
+**[MV CHECK – Verify the historical construction of the €STR and SOFR curves for periods preceding the introduction of the respective benchmarks. Review the applicable Multi-Curve Framework documentation, including the treatment of historical proxies and any discontinuities arising from benchmark transitions.]**
+
+#### Baseline and scenario-specific cash flows
+
+The cash flows of the relevant banking book assets, liabilities and off-balance sheet positions are generated within SS&C RiskWatch. The underlying methodology is documented separately in the Cashflow Generation Methodology.
+
+Baseline cash flows are generated using the contractual characteristics of the underlying instruments, current market data and applicable behavioural assumptions. Scenario-specific cash flows are generated using the same underlying position data and calculation methodology, with the respective scenario-specific market data and behavioural assumptions, where applicable.
+
+For fixed-rate instruments, contractual interest payments generally remain unchanged across interest rate scenarios. For floating-rate instruments, future interest payments are recalculated using the respective shocked projection curves. Consequently, changes in interest rates may affect both the amount of future cash flows and their present value.
+
+The generated cash flows are subsequently used to calculate instrument-level present values under the baseline and historical scenarios. The resulting valuation outputs are aggregated within Algo Workspace Analyzer (AWA) for the calculation of hVaR.
+
+The validator considers the use of baseline and scenario-specific cash flows appropriate for the quantification of IRRBB. In particular, the recalculation of interest-rate-dependent cash flows is necessary to capture the impact of interest rate movements on the repricing characteristics of the underlying portfolio.
+
+**With regard to data availability, the validator notes that baseline cash flows are available as a separate output through the Abacus liquidity file. Scenario-specific cash flows are generated as an intermediate step within the hVaR calculation. According to Section 5.3.1 of the Cashflow Generation Methodology, dedicated scenario cash flow extracts were provided during implementation and development testing but are not available as a separate recurring output from SS&C. This limits the ability of SCB AG to independently verify the generated scenario cash flows on an ongoing basis. The implications for the recurring data quality controls are discussed below.**
+
+#### Entity-wide stress test scenarios
+
+The entity-wide stress test scenarios are defined and provided by SCB AG Treasury Risk. These scenarios are used to assess the impact of predefined interest rate movements on the economic value of the banking book as part of the entity-wide stress testing exercise.
+
+The validator considers the use of centrally defined stress test scenarios appropriate, as it ensures consistency with the scenarios applied across the other risk types within SCB AG.
+
+The adequacy of the methodology used to quantify the impact of these scenarios is assessed in the Model Methodology section.
+
+### Data Quality
+
+Section 4.1.4 of the TDD describes the data quality controls performed on the input data and during processing within the SS&C platform. Further information is provided in the Cashflow Generation Methodology, the Cashflow Process Control Concept and the IRRBB hVaR DOI.
+
+The validator distinguishes between controls over market data, the completeness of the underlying position population and the completeness and accuracy of the generated cash flows.
+
+#### Interest rate data
+
+The interest rate data are subject to upstream controls established under the Group Multi-Curve Framework. These include checks for missing or stale observations and material deviations in interest rates.
+
+Additional data quality checks were performed by the developer on the market data used for the model run as at 31 December 2025. The checks covered data completeness, structural consistency, duplicate observations, tenor coverage, historical observations, potential outliers and data gaps. The corresponding supporting documentation is provided in Appendix A.7 of the TDD.
+
+Furthermore, the developer performed a separate assessment of the historical interest rate shocks generated within the SS&C platform. The results are summarised below.
+
+**Table X – Data quality assessment of historical interest rate shocks**
+
+| Data quality check | Result | Developer assessment |
+|---|---:|---|
+| Missing scenario dates | 0 | Pass |
+| Missing tenors | 0 | Pass |
+| Missing shock values | 0 | Pass |
+| Duplicate date-curve-tenor observations | 0 | Pass |
+| Historical coverage | 10 years | Pass |
+| Date gaps exceeding three days | 7 | Review |
+| Incomplete curve/date tenor sets | 0 | Pass |
+| Extreme shock observations exceeding five standard deviations | 7 | Review |
+
+*Source: TDD, Section 4.1.4, p. 23.*
+
+According to the developer, the identified date gaps were attributable to holidays, while the extreme shock observations related to short-term tenors and were reviewed individually. The developer concluded that the identified observations did not indicate material data quality deficiencies.
+
+The validator considers the scope of the data quality checks appropriate. In particular, the assessment covers both the completeness of the underlying time series and the identification of potentially erroneous market observations. The individual review of extreme observations is considered appropriate given the importance of retaining genuine periods of market stress in the historical sample.
+
+The developer further recalculated the historical interest rate shocks across the seven interest rate curves as part of Technical Test TT.1. No differences were reported between the recalculated shocks and the model-generated shocks. The assessment of this test is provided in the Model Testing section.
+
+**[MV CHECK – Review the underlying data quality results in Appendix A.7 and the historical shock assessment. Verify the explanations for the identified exceptions, including the seven extreme observations and the seven date gaps. Independently check selected curve observations and the consistency of the reporting date and curve versions.]**
+
+#### Completeness of the underlying position population
+
+Section 3.1 of the Cashflow Process Control Concept describes the reconciliation performed by Regulatory Reporting between the accounting balances, Abacus A360 C215 and RCO EVE_BAL. The reconciliation includes the verification of product mappings, the investigation of identified differences and the approval of the reconciled population.
+
+In addition, Section 3.2.1 describes a deal-by-deal reconciliation between the principal amounts provided through Abacus A360 C215 and the contractual principal cash flows generated by SS&C. The control covers 100% of in-scope deals and is designed to identify missing, duplicate, unmatched or incorrectly signed records.
+
+The validator considers these controls appropriate for assessing the completeness of the underlying position data and the consistency of contractual principal amounts transferred to the cash flow generation process.
+
+**However, the reconciliation of principal amounts alone does not establish whether all expected interest payments have been generated or whether the underlying instruments have been correctly processed across the historical interest rate scenarios.**
+
+**[MV CHECK – Review the completed reconciliation for the selected reporting date, including the scope of the population, identified differences, applicable tolerances, approved exceptions and evidence of sign-off.]**
+
+#### Completeness and accuracy of generated cash flows
+
+The Cashflow Generation Methodology describes the testing performed during implementation to assess the accuracy of baseline and scenario-specific cash flows. The testing included comparisons against independently calculated cash flows for selected instruments and scenarios.
+
+Furthermore, Sections 5.1–5.3 of the Cashflow Process Control Concept describe the recurring controls performed by Treasury Risk. These include the assessment of baseline cash flow plausibility, consistency with contractual product characteristics, material movements compared with previous reporting periods and the investigation of unexplained differences.
+
+The validator considers the combination of population reconciliations and independent sample-based checks appropriate in principle. However, the following limitations have been identified.
+
+- **The recurring cash flow controls described in the Cashflow Process Control Concept are limited to baseline cash flows. The assessment of scenario-specific cash flows was performed as a one-off exercise during implementation.**
+- **Control C08 in Appendix B of the IRRBB hVaR DOI requires the reconciliation of input deals against both baseline and scenario-specific cash flows. Given the limited availability of scenario-specific cash flow extracts, it remains unclear how this control is performed and evidenced for each model run.**
+
+**The validator considers this particularly relevant for instruments with interest-rate-dependent cash flows. Errors in the application of scenario-specific projection curves or the recalculation of future interest payments may affect the resulting scenario P&Ls and consequently the hVaR estimate, even where baseline cash flows and contractual principal amounts have been correctly reconciled.**
+
+**This has been included under Issue #2.**
+
+#### Data processing and exception management
+
+According to Section 4.1.4 of the TDD, automated checks are performed at different stages of the SS&C calculation process. These include checks performed within DataMart (DM), Algo Scenario Engine (ASE), RiskWatch (RW) and AWA.
+
+The checks cover, among others, invalid input formats, missing cross-references, incomplete market data, pricing errors and invalid scenario definitions. The results are recorded in vendor log files, which are generally inaccessible to SCB AG.
+
+Section 8.2.2 of the Cashflow Generation Methodology describes the provision of processing summaries by the vendor and the investigation and escalation of identified errors. The IRRBB hVaR DOI further specifies the responsibilities for reviewing processing exceptions and approving the model results.
+
+**The validator acknowledges the automated controls implemented within the vendor platform. However, the available evidence does not sufficiently demonstrate the extent to which the information provided to SCB AG allows the identification of incomplete processing, rejected records and calculation errors occurring during cash flow generation and scenario valuation.**
+
+**Furthermore, it remains unclear how the impact of individual processing exceptions on the hVaR estimate is assessed and documented before the model results are released for use. This has been included under Issue #2.**
+
+**[MV CHECK – Review the SS&C automated validation document and the data quality reports provided for Q4 2025, iteration 14. Establish which exceptions are communicated to SCB AG and obtain evidence of the investigation, resolution or acceptance of identified exceptions.]**
+
+### Data Proxying
+
+Section 4.1.5 of the TDD describes the treatment of currencies considered non-material for IRRBB purposes. An individual materiality threshold of 5% and a minimum aggregate coverage of 90% of the relevant banking book cash flows are applied.
+
+As at 31 December 2025, EUR and USD represented approximately 98% of the absolute cash flows of the portfolio. The remaining currencies, namely GBP, CAD and JPY, are subject to the EUR curve proxy.
+
+The validator acknowledges the limited share of exposures denominated in non-material currencies. However, the contribution of an individual currency to total cash flows does not necessarily reflect its contribution to interest rate risk. Differences in the term structure, volatility and historical movements of interest rates across currencies may affect the resulting scenario valuations.
+
+**Consequently, the validator considers an assessment of the impact of the EUR curve proxy on the model results necessary to establish the appropriateness of the approximation.**
+
+Additional approximations applied during cash flow generation are described in Section 5.2.2 of the Cashflow Generation Methodology. These include the use of €STR as a proxy for the ECB Deposit Facility Rate and one-week EURIBOR, as well as approximations relating to accrued interest, overnight rate conventions and payment delays.
+
+**[MV CHECK – Review Iga’s clarification on the implementation of the EUR proxy. Assess the suitability of the proxy for the affected currencies and compare the relevant historical interest rate movements. Where material differences are identified, assess their impact on scenario P&Ls. Review the materiality of the additional cash flow approximations for IRRBB purposes.]**
+
+### Data Transformations
+
+Section 4.1.6 of the TDD refers to Section 4.2 for the description of the data transformations performed within the model.
+
+The relevant transformations include the derivation of historical interest rate shocks, the construction of scenario-specific yield curves, interpolation between available tenor points and the calculation of discount factors. Transformations relating to the generation of contractual and behavioural cash flows are described separately in the Cashflow Generation Methodology.
+
+The validator considers the distinction between the upstream cash flow generation process and the transformations performed as part of the hVaR calculation appropriate. The assessment of the individual calculation steps is provided in the Model Methodology section.
+
+### Use of Expert Judgement
+
+Section 4.1.7 of the TDD identifies the determination of the expected call dates of Additional Tier 1 (AT1) instruments as an area where expert judgement is applied.
+
+Although AT1 instruments are contractually perpetual, the expected call date is used as the effective maturity for cash flow generation. Where the Corporate Plan includes a decision to call an instrument within the planning horizon, the corresponding call date is applied. Otherwise, the first available call date following the end of the Corporate Plan horizon is used.
+
+The validator acknowledges the rationale for assigning an expected maturity to AT1 instruments, given the potential impact of projecting interest payments indefinitely on the duration and interest rate sensitivity of the instruments.
+
+**However, the absence of a planned call within the Corporate Plan horizon does not, in itself, establish that the instrument will be called at the first available date thereafter. The appropriateness of this assumption therefore depends on the economic rationale for the expected exercise of the call option and the sensitivity of the model results to alternative call dates.**
+
+The TDD further states that no other expert judgement is applied to the model inputs. The validator notes that additional expert judgement is applied upstream in the determination of behavioural assumptions, product mappings and methodological approximations, as documented in the respective supporting documentation.
+
+**[MV CHECK – Review the supporting Treasury assessment, the applicable call dates for the instruments in scope and the sensitivity of the IRRBB estimate to alternative maturity assumptions. Confirm whether the proposed monitoring adequately captures changes in the expected call dates.]**
+
+---
+
