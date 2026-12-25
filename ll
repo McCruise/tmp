@@ -1,17 +1,4 @@
-folder = next(ROOT.rglob(files["zero"])).parent.parent
-
-for p in folder.rglob("*.csv"):
-    with p.open(encoding="utf-8-sig", errors="replace") as f:
-        for i, line in enumerate(f, 1):
-            if "IRGOVT" in line.upper():
-                print(p.name, i, line.strip()[:250])
+Model Development also assessed the quality of the historical interest rate shocks generated within the SS&C platform. These shocks represent interest rate changes calculated over a one-year horizon (259 business days) across a ten-year historical period. The dataset comprised 417,956 observations covering seven interest rate curves, 23 tenors and 2,596 scenario dates. The assessment focused on the completeness, uniqueness and consistency of the generated shocks, including the identification of extreme observations and gaps in the scenario calendar. The results are summarised below.
 
 
-
-display(
-    bas("curve_index")[[5, 9, 10]].rename(columns={
-        5: "CurveIndex",
-        9: "DiscountCurve",
-        10: "HistoricalCurve"
-    })
-)
+Based on the independent testing performed, the validator considers the interest rate data reviewed to be sufficiently accurate and consistent for the intended application. The historical shock dataset demonstrated complete coverage across the expected scenario dates, curves and tenors. The investigation of the identified exceptions did not reveal material deficiencies in the interest rate observations examined.
