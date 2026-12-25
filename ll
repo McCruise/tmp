@@ -1,3 +1,14 @@
+Control C08 of the draft IRRBB DOI requires the reconciliation of input deals against baseline and scenario-specific cash flows. However, the procedure does not sufficiently explain how the completeness of scenario-specific cash flows is verified, particularly given the limited availability of intermediate cash flow outputs.
+
+2. Revised conclusion for the Data Quality section
+Keep everything we previously drafted, but replace the Model Validation assessment at the end with the following.
+The validator considers that the documented reconciliation procedures, recurring baseline cash flow controls and implementation testing provide reasonable assurance over the completeness and accuracy of the baseline cash flows.
+
+The implementation testing also provides assurance over the generation of scenario-specific cash flows for the instruments and scenarios tested. The scope of the testing is considered reasonable given the variety of product characteristics and interest rate environments covered.
+
+While the evidence reviewed did not indicate material deficiencies in the generated cash flows, the extent of ongoing assurance over scenario-specific cash flows requires further consideration. The adequacy of the recurring controls and the associated residual risk are assessed in the Control Framework section of this report.
+
+
 ### Baseline and scenario-specific cash flows
 
 The baseline and scenario-specific cash flows used in the hVaR calculation are generated within the SS&C platform. The underlying methodology, implementation testing and associated controls are documented in the *Cashflow Generation Methodology Approach Documentation* and the *Cashflow Process Control Concept*.
