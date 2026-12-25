@@ -1,0 +1,15 @@
+In this section we review and challenge the alternative modelling approaches considered during the model design process and the rationale for the final model selection.
+
+As described in Section 2.1 of the TDD, the existing approach for the quantification of IRRBB under the ICAAP economic perspective is classified as a non-model and implemented in an EUC tool. The development of the new model aims to address the methodological shortcomings identified during the Bundesbank ICAAP audit.
+
+Section 2.4 of the TDD describes the model selection process. The developer considered three quantitative approaches, namely historical VaR, Monte Carlo simulation and parametric interest rate models. Table 2.5 provides a comparison of the respective advantages and limitations and the rationale for their inclusion or exclusion.
+
+The validator considers the range of alternative approaches appropriate given the objective of quantifying potential losses arising from interest rate movements over a one-year horizon at a 99.9% confidence level. Given the quantitative nature of the intended model output and its use for capital calculation, a purely qualitative or expert judgement-based approach would not be sufficient.
+
+The developer selected the historical VaR approach primarily due to its transparency, operational feasibility and lower reliance on modelling assumptions. The validator acknowledges that Monte Carlo simulation and parametric interest rate models offer greater flexibility in generating scenarios beyond historically observed interest rate movements. However, these approaches generally require additional assumptions regarding the dynamics of interest rates and the calibration of the underlying parameters.
+
+The validator considers the selection of the historical VaR approach reasonable. The use of historically observed interest rate movements allows the model to capture the joint movements of interest rates across currencies and tenors without requiring an explicit specification of their dependence structure. Furthermore, the ability to relate the resulting changes in portfolio value to observed market movements facilitates the interpretation of model results, in line with the success criteria defined in Section 2.1 of the TDD.
+
+Overall, the validator considers the model selection process and the rationale for the selected methodology appropriate for the intended use of the model.
+
+No issues were raised in this section.
