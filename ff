@@ -1,0 +1,87 @@
+Zuza's email of 16 December confirms that the discounting convention is ACT/360, with TF representing the number of days and TFF representing the corresponding year fraction. You also explicitly agreed to move this point to the documentation finding. We can remove it from both developer testing and the outstanding questions to Zuza.
+
+Here is the revised findings list, incorporating your corrections.
+
+## Finding #1 – Incomplete and inconsistent model documentation
+
+1. Section 2.2.3 of the TDD does not sufficiently describe the criteria used to identify interest rate-sensitive banking book positions or the responsibilities for determining the model scope. These aspects were clarified during validation. The TDD also does not explain when changes in product characteristics, currencies, optionality or behavioural assumptions require a reassessment of model applicability or a formal model change assessment.
+
+2. The scenario generation section incorrectly references paragraph 61 of the BaFin ICAAP RTF Leitfaden. The one-year risk assessment horizon is specified in paragraph 50, Section 5.3.2.
+
+3. Model Validation agrees with the proposed data uncertainty rating of C. However, the rationale in Table 3.4 focuses primarily on the use of an external vendor platform and insufficiently addresses the availability, accuracy, completeness, timeliness and representativeness of the model inputs, including interest rate curves and cash flows.
+
+4. Section 4.1.1 and Table 4.1 of the TDD do not explicitly distinguish the four direct inputs to the hVaR calculation, as identified in Section 1 of the IRRBB hVaR DOI.
+   - Historical interest rate curves used to derive interest rate shocks.
+   - Reporting-date interest rate curves to which the shocks are applied.
+   - Baseline cash flows.
+   - Scenario-specific cash flows.
+
+5. Sections 4.2.1.1.2–4.2.1.1.4 contain inconsistencies in the mathematical notation and definitions used for scenario generation and portfolio valuation. These concern the historical observation index, holding period, scenario index, tenor, definition of EVE, sign conventions for assets and liabilities, treatment of scenario-specific cash flows and the relationship between portfolio P&L, losses and the reported hVaR quantile.
+
+6. The discounting formula in TT.2 does not distinguish between the number of days from the reporting date to the payment date (TF) and the corresponding year fraction (TFF). Model Development clarified that the applicable convention is ACT/360, with TFF = TF/360. The discount factor formula and the accompanying definitions do not reflect this distinction.
+
+7. The TDD does not sufficiently describe the generation and aggregation of currency-specific scenarios. Treasury clarified during validation that EUR projection curves for non-material currencies are assigned according to the reference rate tenor, independently of the coupon payment frequency. Treasury also confirmed that RiskWatch converts baseline and scenario-specific cash flows into EUR using the same reporting-date FX rates provided by Regulatory Reporting. These details are absent from the TDD. The selection of the corresponding EUR discount curves also requires clarification.
+
+8. The summary of TT.3 reports a maximum deviation of 0.0013%, whereas Table 24 reports a deviation of −0.0020% for row 23. The distinction between the maximum positive and maximum absolute deviation is unclear.
+
+9. MT.1 concludes that autocorrelation resulting from overlapping observation windows leads to an overestimation of IRRBB. The test does not isolate this effect, as the alternative selections change both the sample size and the retained scenarios. Furthermore, the estimate obtained using a one-week gap exceeds the baseline estimate. The results support a conclusion of limited sensitivity to the gaps tested. The conclusion also incorrectly refers to CSRBB.
+
+10. MT.2 demonstrates that the historical observation period includes episodes of significant market stress and volatility. However, the test does not support the broader conclusion that the presence of these events ensures reasonable IRRBB estimates.
+
+11. The apparent reversals between adjacent confidence levels reported in MT.5 arise from the presentation of the 99.5% confidence level before the 99% confidence level in the table and graph.
+
+12. MT.6 does not sufficiently discuss the limitations of Expected Shortfall at the 99.9% confidence level. With approximately 2,600 historical observations, the extreme tail contains only two to three observations. The conclusion that losses beyond VaR are only moderately larger applies to the observed historical sample and provides limited evidence regarding the severity of potential future losses.
+
+13. The materiality assessment does not justify the use of claims on customers and liabilities to customers as a proxy for the wider portfolio covered by the model. Furthermore, the calculation uses 2024 financial statements. Applying the same methodology to the 2025 financial statements increases the coverage ratio from 35.99% to 40.70% and the corresponding coverage score from 3 to 4 under the draft Model Family Standard.
+
+14. The currency breakdown in Section 4.1.5 incorrectly labels the remaining currencies as “Other (52)”. These comprise CAD and JPY.
+
+15. On page 7, the Executive Summary incorrectly refers to Appendix A.2 instead of Appendix A.3 for the Bundesbank findings and to Section 2.2 instead of Section 2.2.4 for the model operating boundaries.
+
+**Risk Category:** Documentation  
+**Issue Severity:** Identified Concern
+
+---
+
+## Finding #2 – Controls over scenario-specific cash flow completeness and exception management
+
+1. The documented controls include a deal-level reconciliation of contractual principal cash flows and recurring plausibility checks on baseline cash flows. However, although control DOI-08 requires reconciliation of input deals against both baseline and scenario-specific cash flows, it remains unclear how the reconciliation of scenario-specific cash flows is performed for each hVaR run, given that SS&C does not retain the intermediate scenario-specific cash flows.
+
+2. The available evidence does not sufficiently demonstrate how processing exceptions are identified, assessed and resolved for each hVaR run. These include rejected or partially processed records, missing or unexpected zero cash flows, processing warnings and fallback treatments.
+
+3. It remains unclear how the potential impact of identified exceptions on hVaR is assessed, who authorises their acceptance and under which circumstances a model rerun is required.
+
+**Risk Category:** Control Framework  
+**Issue Severity:** Identified Concern
+
+---
+
+## Finding #3 – Limitations in developer testing
+
+1. TT.2 reports identical scenario-specific P&Ls for certain swap legs, whereas TT.3 reports different quantile estimates for the corresponding legs. The available results do not explain whether these differences arise from the selection of scenarios presented in TT.2 or from inconsistencies in the reported results.
+
+2. Treasury selected individual deals for the replication exercise, generally covering one deal per instrument class. Although the correspondence provided during validation identifies the selected deals, it does not explain why these particular deals were considered representative of their respective instrument classes. The rationale for selecting the scenarios included in the detailed testing is also insufficiently documented.
+
+**Risk Category:** Developer Testing  
+**Issue Severity:** Identified Concern
+
+---
+
+## Finding #4 – Limited assurance over the accuracy of scenario-specific cash flow inputs
+
+1. The available cash flow testing results provide assurance over a limited sample of instruments. The extent to which the accuracy of scenario-specific cash flows has been independently assessed remains unclear.
+
+2. The replication of scenario-specific P&Ls using cash flows generated by SS&C provides assurance over the subsequent valuation calculations. However, errors in the underlying scenario-specific cash flows could remain undetected where both calculations rely on the same inputs.
+
+**Risk Category:** Data Input  
+**Issue Severity:** Immaterial Weakness *(provisional)*
+
+---
+
+**Three points to keep in mind before finalising the list.**
+
+- **Finding #2:** Await Zuza's response to DOI-07 and DOI-08. We have already asked her these questions. Ownership remains open.
+- **Finding #3:** I removed the TT.1 tolerance point entirely and moved discounting to Finding #1.
+- **Finding #4:** I would keep this in draft until we establish precisely what testing was performed on scenario-specific cash flows. Its classification remains provisional.
+
+I also removed the separate ongoing monitoring paragraph from Finding #2. It repeated the underlying control concerns without identifying a distinct deficiency.
