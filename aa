@@ -1,44 +1,86 @@
-        # Compare overnight and projection curve shocks
-        # under the two scenarios determining portfolio hVaR
+    # Figure 6 – Product-level contributions to 99.9% portfolio hVaR
+    # All bars start at zero
 
-        days = [nearest(d) for d in (90, 365, 730, 1826, 3653)]
-        cols = ["3M", "1Y", "2Y", "5Y", "10Y"]
+    plot_data = products[metric].drop("Portfolio")
+    plot_data = plot_data.sort_values(
+        key=lambda x: x.abs(), ascending=False
+    )
+    plot_data.loc["Portfolio"] = products.loc["Portfolio", metric]
 
-        order = [
-            "EUR-ESTR-ON",
-            "EUR-EURIBOR-1M",
-            "EUR-EURIBOR-3M",
-            "EUR-EURIBOR-6M",
-            "USD-SOFR-ON",
-            "USD-SOFR-1M",
-            "USD-SOFR-3M"
-        ]
+    fig, ax = plt.subplots(figsize=(10, 5))
+    fig.subplots_adjust(left=.245, right=.85, bottom=.15, top=.88)
 
-        blocks = []
+    for i, (name, value) in enumerate(plot_data.items()):
 
-        for date, w in zip(labels, weights):
-            if w == 0:
-                continue
+        colour = navy if name == "Portfolio" else (
+            red if value > 0 else teal
+        )
 
-            x = bp[date].unstack("Days").loc[order, days].copy()
-            x.columns = cols
+        ax.barh(
+            i, value,
+            left=0,
+            height=.58,
+            color=colour,
+            zorder=3
+        )
 
-            # Maximum absolute difference from the overnight
-            # curve shock across the five selected tenors
-            on = {"EUR": "EUR-ESTR-ON", "USD": "USD-SOFR-ON"}
-            ref = x.loc[[on[c[:3]] for c in x.index]]
+        ax.text(
+            1.02, i,
+            f"{value:,.3f}",
+            transform=ax.get_yaxis_transform(),
+            va="center",
+            ha="left",
+            fontsize=10,
+            fontweight="bold",
+            color=colour
+        )
 
-            x["Max gap vs ON"] = x.sub(ref.to_numpy()).abs().max(axis=1)
-            x.insert(0, "Scenario", date)
-            blocks.append(x)
+    # Separate portfolio total
+    ax.axhline(
+        len(plot_data) - 1.5,
+        color="#9CAAB8",
+        linewidth=1,
+        linestyle="--"
+    )
 
-        comparison = pd.concat(blocks)
+    ax.set_yticks(range(len(plot_data)))
+    ax.set_yticklabels(plot_data.index)
+    ax.invert_yaxis()
 
-        print("One-year shocks and maximum gap to the overnight curve (bp)")
+    ax.get_yticklabels()[-1].set_fontweight("bold")
 
-        display(shown_table(
-            comparison,
-            {c: "{:.1f}" for c in cols + ["Max gap vs ON"]}
-        ))
+    # Vertical zero reference line
+    ax.axvline(0, color=navy, linewidth=1.2, zorder=4)
 
-        sheets[prefix + "Shocks by curve"] = comparison
+    ax.set_xlim(
+        min(0, plot_data.min()) * 1.25,
+        plot_data.max() * 1.08
+    )
+
+    ax.set_xlabel(
+        "Contribution to portfolio hVaR (EUR m)",
+        fontsize=10
+    )
+
+    ax.set_title(
+        "Product-level contributions to 99.9% portfolio hVaR",
+        loc="left",
+        color=navy,
+        fontweight="bold",
+        fontsize=12,
+        pad=15
+    )
+
+    ax.text(
+        1.02, 1.025, "EUR m",
+        transform=ax.transAxes,
+        fontweight="bold",
+        color=navy
+    )
+
+    ax.set_axisbelow(True)
+    ax.grid(axis="x", color="#E2E8EF", linewidth=.7)
+    ax.spines[:].set_visible(False)
+    ax.tick_params(length=0, pad=6, colors=navy)
+
+    save_plot(fig, "Product_contributions")
