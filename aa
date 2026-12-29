@@ -81,7 +81,15 @@ def run_413(shocks_confirmed=False):
     scenarios = pd.DataFrame({"Scenario ID": top.index, "Date": labels,
                               "Loss (EUR m)": top.Portfolio.values, "hVaR weight": weights.values},
                              index=range(1, 6)).rename_axis("Rank")
-    display(scenarios.style.format({"Loss (EUR m)": "{:.4f}", "hVaR weight": "{:.1%}"}))
+    # Format display copies only. Excel and calculations retain the original numbers.
+    def shown_table(frame, fmt):
+        table_copy = frame.copy()
+        formats = fmt if isinstance(fmt, dict) else {c: fmt for c in frame.columns}
+        for c, pattern in formats.items():
+            table_copy[c] = frame[c].map(pattern.format)
+        return table_copy
+
+    display(shown_table(scenarios, {"Loss (EUR m)": "{:.4f}", "hVaR weight": "{:.1%}"}))
 
     # Positive numbers increase losses. Negative numbers offset them.
     rows = []
@@ -102,7 +110,7 @@ def run_413(shocks_confirmed=False):
     products.loc["Other positions"] = table.loc["Portfolio"] - products.sum()
     products.loc["Portfolio"] = table.loc["Portfolio"]
     print(f"Loss contributions (EUR m)   |   99.9% hVaR   EUR {awa/1e6:.4f}m")
-    display(segments.style.format("{:,.3f}"), products.style.format("{:,.3f}"))
+    display(shown_table(segments, "{:,.3f}"), shown_table(products, "{:,.3f}"))
 
     # TVR | Product contributions to portfolio hVaR. Other positions are the residual.
     navy, teal, red, grey = "#173553", "#007971", "#bd502a", "#51677b"
@@ -191,9 +199,9 @@ def run_413(shocks_confirmed=False):
         points = sorted({nearest(d) for d in [90, 365, 730, 1826, 3653, 7305]})
         view = pd.MultiIndex.from_product([curves, points], names=bp.index.names)
         print("One-year shocks (bp) for the five largest portfolio losses")
-        display(bp.loc[view].style.format("{:+.1f}"))
+        display(shown_table(bp.loc[view], "{:+.1f}"))
         print("Absolute shock percentiles by curve and tenor")
-        display(ranks.loc[view].style.format("{:.2f}"))
+        display(shown_table(ranks.loc[view], "{:.2f}"))
 
     # TVR | Compare the five shocks across maturities, then put them in historical context.
     if shocks is not None:
