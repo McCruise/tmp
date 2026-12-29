@@ -1,0 +1,46 @@
+### 4.1.1 Independent recalculation of HVAR
+
+Model Validation independently recalculated the 99.9% HVAR using the scenario P&Ls extracted from AWA as of 31 December 2025. The dataset comprised 2,596 historical scenarios covering the period from 31 December 2015 to 31 December 2025. The recalculation covered the total portfolio, assets, liabilities and their respective business segments.
+
+In accordance with the methodology described in the TDD (TT.3, page 60), Model Validation ranked the scenario P&Ls in ascending order and determined the position of the quantile within the ordered sample using the following formula.
+
+\[
+m=(N+1)(1-\alpha)
+\]
+
+For \(N=2,596\) and \(\alpha=99.9\%\), the resulting position is 2.597. Accordingly, the HVAR is obtained by linear interpolation between the second and third lowest scenario P&Ls, with respective weights of 40.3% and 59.7%.
+
+The independent recalculation identified small discrepancies across all portfolios tested. To investigate their source, Model Validation considered an alternative interpolation convention, \(m=N(1-\alpha)\), corresponding to a quantile position of 2.596.
+
+Both conventions correspond to established sample quantile estimators, as classified by Hyndman and Fan (1996).
+
+| Interpolation convention | Classification | Description |
+|---|---|---|
+| \(m=N(1-\alpha)\) | Type 4 | Linear interpolation of the empirical distribution function |
+| \(m=(N+1)(1-\alpha)\) | Type 6 | Interpolation based on the expected order statistics of the uniform distribution |
+
+*Source: Hyndman, R. J. and Fan, Y. (1996). Sample Quantiles in Statistical Packages. The American Statistician, 50(4), 361–365.* 
+
+**Table 4.1 – Independent recalculation of the 99.9% HVAR as of 31 December 2025**
+
+| Portfolio | AWA HVAR (EUR) | Absolute deviation (N+1) (EUR) | Relative deviation (N+1) | Absolute deviation (N) (EUR) |
+|---|---:|---:|---:|---:|
+| **Total portfolio** | **78,539,240.70** | **59.98** | **0.000076%** | **<0.01** |
+| **Assets** | **164,419,304.65** | **480.29** | **0.000292%** | **<0.01** |
+| CIB | 23,938,005.12 | 123.48 | 0.000516% | <0.01 |
+| Risk Management | 98,710,036.24 | 25.48 | 0.000026% | <0.01 |
+| Treasury | 41,525,610.56 | 28.93 | 0.000070% | <0.01 |
+| **Liabilities** | **37,835,243.38** | **341.53** | **0.000903%** | **<0.01** |
+| CIB | 8,921,454.98 | 66.30 | 0.000743% | <0.01 |
+| Risk Management | 2,042,115.68 | 13.45 | 0.000659% | <0.01 |
+| Treasury | 26,964,177.84 | 106.58 | 0.000395% | <0.01 |
+
+*HVAR figures are expressed as positive loss amounts. Deviations are calculated against the corresponding AWA results.*
+
+**Validation assessment**
+
+The Type 4 estimator reproduced the reported HVAR to within EUR 0.01 across all nine portfolios. The results indicate that AWA applies the Type 4 interpolation convention, whereas the TDD specifies Type 6.
+
+The maximum absolute deviation under the documented methodology amounted to EUR 480.29. Relative deviations remained below 0.001% across all portfolios tested. At total portfolio level, the discrepancy amounted to EUR 59.98.
+
+Model Validation considers the implemented interpolation convention methodologically acceptable and the observed quantitative impact immaterial. The discrepancy should therefore be addressed through an update to the model documentation to reflect the interpolation convention applied in AWA.
