@@ -1,0 +1,12 @@
+As part of independent testing, I compared historical one-year interest rate movements within the current ten-year observation window against an extended period starting in 2005, using government zero-coupon yields as proxies.
+
+While the largest upward shocks occurred within the current calibration window, substantially larger downward shocks were observed during the financial crisis (see below).
+
+Given the portfolio’s current sensitivity to rising rates, as also evidenced by the parallel shock analysis in the TDD, I have no immediate concerns in this respect. However, the direction of the exposure could change over time.
+
+The current wording in Section 9 focuses on historical volatility and the presence of stress periods. However, elevated volatility does not necessarily imply that the historical scenarios adequately capture the adverse movements relevant to the portfolio’s prevailing risk profile.
+
+Could you confirm whether this is already considered in the annual assessment of the appropriateness of the historical window? If so, I would suggest making this explicit in the TDD and addressing the point as a documentation issue only.
+
+Best regards,
+Ayoub
