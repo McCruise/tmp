@@ -1,3 +1,8 @@
+
+The development testing framework was discussed with Model Validation during the Tollgate meeting held on 7 July 2026. Due to the time required to implement the full testing capabilities within SS&C AWA, Model Development proposed a tactical testing approach combining outputs extracted from AWA with additional calculations performed outside the system. Model Validation considered this approach suitable to support the initial validation of the economic capital hVaR use case, subject to the conditions documented in the Tollgate meeting minutes.
+
+Model Development performed three technical tests and five methodological tests as part of the core developer testing. Two additional tests assessed Expected Shortfall and the impact of the simplified treatment of the lookback convention for compounded overnight rates. The tests were performed using the portfolio as at 31 December 2025.
+
 This section assesses the development tests documented in Section 6 of the TDD for the IRRBB hVaR economic capital use case. Model Validation considers the purpose, design, acceptance criteria and execution of each test and assesses whether the results support Model Development’s conclusions.
 
 At the Tollgate meeting on 7 July 2026, Model Validation considered the tactical approach suitable for initial validation, subject to the conditions in the minutes. Model Development compared SS&C AWA outputs with calculations performed outside AWA using the portfolio as at 31 December 2025.
