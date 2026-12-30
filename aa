@@ -1,12 +1,45 @@
-As part of independent testing, I compared historical one-year interest rate movements within the current ten-year observation window against an extended period starting in 2005, using government zero-coupon yields as proxies.
+This section assesses the development tests documented in Section 6 of the TDD for the IRRBB hVaR economic capital use case. Model Validation considers the purpose, design, acceptance criteria and execution of each test and assesses whether the results support Model Development’s conclusions.
 
-While the largest upward shocks occurred within the current calibration window, substantially larger downward shocks were observed during the financial crisis (see below).
+At the Tollgate meeting on 7 July 2026, Model Validation considered the tactical approach suitable for initial validation, subject to the conditions in the minutes. Model Development compared SS&C AWA outputs with calculations performed outside AWA using the portfolio as at 31 December 2025.
+Core Developer Tests
+Technical Tests
+Model Validation reviewed the results in TDD Section 6.1.1 and the available Python code for three stages of the hVaR calculation. The review did not include a rerun of the scripts.
+Test	Scope	Acceptance criteria	Results
+TT.1 – Interest rate shocks	7 curves and 23 tenors	Fewer than 1% of shocks differ for each curve and tenor. Maximum individual deviation of 10%.	No differences after rounding.
+TT.2 – Scenario P&Ls	24 instruments and swap legs across 17 scenarios	Relative difference below 1% for each comparison where defined.	Maximum relative difference of 0.0016%. Maximum absolute difference of EUR 0.0001 where the model P&L was zero.
+TT.3 – Quantile estimation	24 instruments and swap legs	Relative difference below 1% for each quantile.	Maximum absolute relative difference of 0.0020%.
+Source: TDD Tables 6.2, 6.5 and 6.7.
+TT.1 – Recalculation of interest rate shocks
+Model Development recalculated historical interest rate changes using market data from Asset Control and a lag of 259 observations. The script rounds input rates to nine decimal places and differences against AWA shocks to eight decimal places, consistent with the approach described in the TDD.
 
-Given the portfolio’s current sensitivity to rising rates, as also evidenced by the parallel shock analysis in the TDD, I have no immediate concerns in this respect. However, the direction of the exposure could change over time.
+Model Validation challenged the 10% tolerance because both calculations use the same underlying data and methodology. Only rounding differences were expected. However, the tolerance applied to development testing, and no differences remained after rounding. A tighter tolerance would therefore have produced the same outcome. Model Validation raised no finding on this point.
 
-The current wording in Section 9 focuses on historical volatility and the presence of stress periods. However, elevated volatility does not necessarily imply that the historical scenarios adequately capture the adverse movements relevant to the portfolio’s prevailing risk profile.
+The results support the calculation of historical shocks for the seven curves listed in Table 6.1. The script also lists EURIBOR 12M. Its inclusion in the test configuration remains to be clarified.
+TT.2 – Recalculation of scenario-specific P&Ls
+Model Development recalculated scenario-specific P&Ls using the baseline and stressed cash flows supplied by SS&C RiskWatch. As discussed in Section 3.2.1, Model Validation treats these cash flows as inputs and relies on Treasury Risk’s peer review of the upstream cash flow generation engine.
 
-Could you confirm whether this is already considered in the annual assessment of the appropriateness of the historical window? If so, I would suggest making this explicit in the TDD and addressing the point as a documentation issue only.
+The recalculation covers the interpolation of interest rates and shocks, the calculation of discount factors and present values, and the derivation of scenario-specific P&Ls.
 
-Best regards,
-Ayoub
+The code review confirms that the recalculation uses linear interpolation and discrete discounting without flooring. The discount exponent is the actual number of days divided by 360. This is consistent with the clarification provided by Model Development. The TDD uses the same symbol for elapsed days and the year fraction. This documentation issue is captured under Issue #1.
+
+The selected scenarios include the worst portfolio scenario (735) and one of the two scenarios used to interpolate the 99.9% portfolio hVaR (733). The other scenario (734) is excluded.
+
+The reported results show close agreement between the model and the recalculation. However, Model Validation could not trace all 408 reported comparisons to the code provided.
+
+The TT.2 file mapping contains 23 entries and omits the fixed swap leg under ID 22. Furthermore, Table 6.5 reports identical model P&Ls for fixed swap legs 3 and 22 across all 17 selected scenarios. Table 6.7 reports corresponding hVaR estimates of EUR −1.81 million and EUR −4.43 million respectively.
+
+Differences outside the selected scenarios could explain the different quantiles. The original recalculation output for ID 22 and the full P&L distributions are required to reconcile these results.
+
+This matter remains open under Issue #3. The available evidence does not establish an AWA valuation error.
+TT.3 – Recalculation of the 99.9% quantile
+Model Development recalculated the 99.9% quantile using the scenario-specific P&Ls extracted from AWA. The script excludes the base scenario, ranks the remaining observations and applies the interpolation formula documented in the TDD.
+
+Model Validation identified a discrepancy between the reported maximum deviation of 0.0013% and the relative difference of −0.0020% shown for ID 23 in Table 6.7. Both values are below the 1% acceptance threshold in absolute terms. This discrepancy does not affect the test outcome and is captured under Issue #1.
+
+At portfolio level, Tables 6.9 and 6.11 report 2,596 and 2,595 scenarios respectively. Holding the two tail losses fixed, this change in scenario count reproduces the EUR 59.98 difference between the estimates. The effect is negligible relative to the reported hVaR of EUR 78.54 million. The calculation alone cannot establish which scenario count and interpolation convention AWA used.
+Model Validation assessment
+The technical tests support the calculation of historical interest rate shocks and show close agreement for the sampled valuations and quantiles. The missing mapping limits assurance over the completeness of TT.2.
+
+As TT.3 uses AWA P&Ls directly, the tests leave open whether aggregating independently recalculated P&Ls by scenario reproduces the reported portfolio hVaR.
+
+The July Tollgate minutes record an agreement to apply a model risk add-on pending improvements to transaction selection and further testing. The evidence reviewed does not establish whether the add-on was applied or whether the conditions for its removal were met.
