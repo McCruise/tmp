@@ -48,3 +48,76 @@ The technical tests support the calculation of historical interest rate shocks a
 As TT.3 uses AWA P&Ls directly, the tests leave open whether aggregating independently recalculated P&Ls by scenario reproduces the reported portfolio hVaR.
 
 The July Tollgate minutes record an agreement to apply a model risk add-on pending improvements to transaction selection and further testing. The evidence reviewed does not establish whether the add-on was applied or whether the conditions for its removal were met.
+
+
+
+
+
+
+I overdid it. You wanted the previous version with a few additional sentences demonstrating the code review. I’ll treat **“add a bit” as a maximum 25% increase** going forward and preserve the original structure.
+
+## 3.4 MODEL DEVELOPMENT TESTING
+
+In this section, Model Validation reviews and challenges the development testing documented in Section 6 of the TDD. The assessment considers the appropriateness of the test design, acceptance criteria, execution and consistency of the results with Model Development’s conclusions.
+
+The development testing framework was discussed during the Tollgate meeting held on 7 July 2026. Due to constraints associated with the testing capabilities available within SS&C AWA, Model Development proposed a tactical approach combining AWA outputs with additional calculations performed outside the application.
+
+Model Validation considered this approach suitable for the initial validation of the economic capital use case, subject to the conditions and limitations discussed during the Tollgate meeting.
+
+### Core Developer Tests
+
+#### Technical Tests
+
+Model Development performed three technical tests using the portfolio as at 31 December 2025. In addition to reviewing the results documented in the TDD, Model Validation reviewed the available Python scripts and supporting functions to assess the consistency of the recalculation logic with the documented methodology.
+
+**Table X – Summary of technical development tests**
+
+| Test | Scope | Acceptance criteria | Results |
+|---|---|---|---|
+| TT.1 – Interest rate shocks | 7 curves and 23 tenors | Proportion of deviations below 1%. Maximum individual deviation of 10%. | No deviations after rounding. |
+| TT.2 – Scenario-specific P&Ls | 24 instruments and swap legs across 17 scenarios | Relative deviation below 1%. | Maximum relative deviation of 0.0016%. |
+| TT.3 – Quantile estimation | 24 instruments and swap legs | Relative deviation below 1%. | Maximum absolute relative deviation of 0.0020%. |
+
+*Source – TDD Tables 6.2, 6.5 and 6.7.*
+
+#### TT.1 – Recalculation of interest rate shocks
+
+Model Development recalculated historical interest rate shocks using market data obtained from Asset Control.
+
+Model Validation reviewed the recalculation script, including the mapping of interest rate curves and tenors, the calculation of annual changes using a lag of 259 observations and the rounding conventions applied when comparing the results with AWA outputs. The calculation logic is consistent with the methodology documented in the TDD.
+
+Model Validation challenged the appropriateness of the 10% tolerance, given that both calculations use the same underlying data and methodology. However, considering that the threshold applies to development testing and that no deviations were identified after rounding, a tighter tolerance would not have affected the test outcome.
+
+Model Validation considers the results satisfactory for the curves and tenors tested.
+
+#### TT.2 – Recalculation of scenario-specific P&Ls
+
+Model Development recalculated scenario-specific P&Ls using reporting-date interest rate curves, historical shocks and baseline and stressed cash flows supplied by SS&C RiskWatch.
+
+Model Validation reviewed the valuation script and supporting functions covering the interpolation of interest rates and shocks, the calculation of discount factors, the aggregation of discounted cash flows and the derivation of scenario-specific P&Ls.
+
+The code review confirmed the use of discrete discounting without flooring and an ACT/360 convention, consistent with the clarification provided by Model Development. However, the TDD uses the same notation for elapsed days and the corresponding year fraction. This documentation gap is captured under **Issue #1 – Model Documentation, point 6**.
+
+The selected scenarios include the worst portfolio scenario and one of the two historical scenarios determining the 99.9% portfolio hVaR. The reported results indicate close agreement between the recalculated and model-generated P&Ls.
+
+However, Model Validation identified identical P&Ls for the fixed swap legs corresponding to IDs 3 and 22 across all 17 scenarios, despite their significantly different quantile estimates under TT.3.
+
+Furthermore, the code review identified that the P&L file mapping contains 23 entries and excludes ID 22, although this instrument is included in the quantile recalculation script. Consequently, Model Validation could not establish how the reported comparisons for this instrument were obtained.
+
+This observation reinforces the concern raised under **Issue #3 – Model Development Testing, point 1**. Further investigation is required to reconcile the results.
+
+#### TT.3 – Recalculation of the 99.9% quantile
+
+Model Development recalculated the 99.9% quantile using instrument-level P&Ls extracted from AWA.
+
+Model Validation reviewed the quantile estimation script and supporting function. The review confirmed the exclusion of the base scenario, ascending ordering of P&L observations and interpolation between adjacent order statistics using the quantile position \(m=(n+1)(1-\alpha)\), consistent with the documented methodology.
+
+Model Validation identified a discrepancy between the maximum deviation of 0.0013% stated in the test summary and the relative deviation of −0.0020% reported for ID 23 in Table 6.7. This discrepancy is captured under **Issue #1 – Model Documentation, point 8** and does not affect the test outcome.
+
+At portfolio level, the difference between the scenario counts reported in Tables 6.9 and 6.11 reproduces the observed difference of EUR 59.98 between the hVaR estimates, assuming unchanged tail observations. Although the impact is negligible, the effective scenario count and quantile convention applied within AWA remain subject to confirmation.
+
+#### Overall assessment of technical testing
+
+Model Validation considers the technical tests appropriate for assessing the main calculation components of the model. The reported results and review of the recalculation scripts provide reasonable assurance regarding the implementation of the documented methodology, subject to the limitation identified under Issue #3.
+
+Given the sample-based nature of TT.2 and the reliance on AWA-generated P&Ls under TT.3, Model Validation will further assess the calculation accuracy and portfolio-level aggregation through independent testing.
